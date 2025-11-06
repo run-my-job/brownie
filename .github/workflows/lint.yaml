@@ -15,7 +15,7 @@ env:
 jobs:
 
   linting:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     strategy:
       fail-fast: false
@@ -27,16 +27,16 @@ jobs:
             experimental: true
 
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Setup Python 3.10
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.10"
+      - name: Setup Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
 
-    - name: Install Tox
-      run: pip install tox
+      - name: Install Tox
+        run: pip install tox
 
-    - name: Run Tox
-      run: tox -e ${{ matrix.job }}
-      continue-on-error: ${{ matrix.experimental }}
+      - name: Run Tox
+        run: tox -e ${{ matrix.job }}
+        continue-on-error: ${{ matrix.experimental }}

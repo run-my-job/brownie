@@ -4,60 +4,60 @@ on:
   pull_request:
     branches:
       - master
-      
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   format:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        ref: ${{ github.head_ref }}  # Check out the PR branch
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }} # Check out the PR branch
 
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.11'
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
 
-    - name: Install Black
-      run: pip install black
+      - name: Install Black
+        run: pip install black
 
-    - name: Run black .
-      run: black .
+      - name: Run black .
+        run: black .
 
-    - name: Install Pip Tools
-      run: pip install pip-tools
-      
-    - name: Run Pip Compile
-      run: pip-compile -U
+      - name: Install Pip Tools
+        run: pip install pip-tools
 
-    - name: Run Pip Compile for Dev Deps
-      run: pip-compile -U requirements-dev.in
-    
-    - name: Install Mypyc and Compile
-      run: |
-        pip install "mypy[mypyc]==1.16.0" types-PyYAML
-        pip install .
+      - name: Run Pip Compile
+        run: pip-compile -U
 
-    - name: Check for changes
-      id: changes
-      run: |
-        if [[ -n $(git status --porcelain) ]]; then
-          echo "changes_detected=true" >> $GITHUB_ENV
-        else
-          echo "changes_detected=false" >> $GITHUB_ENV
-        fi
+      - name: Run Pip Compile for Dev Deps
+        run: pip-compile -U requirements-dev.in
 
-    - name: Commit changes
-      if: env.changes_detected == 'true'
-      run: |
-        git config --local user.name "github-actions[bot]"
-        git config --local user.email "github-actions[bot]@users.noreply.github.com"
-        git add .
-        git commit -m "chore: \`black .\` and \`pip-compile\` and compile C files for source control"
-        git push
+      - name: Install Mypyc and Compile
+        run: |
+          pip install "mypy[mypyc]==1.16.0" types-PyYAML
+          pip install .
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if [[ -n $(git status --porcelain) ]]; then
+            echo "changes_detected=true" >> $GITHUB_ENV
+          else
+            echo "changes_detected=false" >> $GITHUB_ENV
+          fi
+
+      - name: Commit changes
+        if: env.changes_detected == 'true'
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "chore: \`black .\` and \`pip-compile\` and compile C files for source control"
+          git push

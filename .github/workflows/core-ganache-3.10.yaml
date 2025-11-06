@@ -13,7 +13,7 @@ env:
 
 jobs:
   py310core:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
